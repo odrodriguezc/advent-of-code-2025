@@ -1,6 +1,6 @@
 # AdventOfCode
 
-AdventOfCode is a Ruby gem designed to solve the challenges of [Advent of Code 2025](https://adventofcode.com/2025) in an organized and structured way. This project follows Ruby gem conventions and uses object-oriented programming principles to provide a clean and modular solution for each day's challenges.
+Ruby solutions for days 1 to 5 of 2025 and days 1 and 2 of 2026. Each puzzle has two parts and can optionally provide a visualization.
 
 ## Features
 
@@ -16,8 +16,8 @@ AdventOfCode is a Ruby gem designed to solve the challenges of [Advent of Code 2
 To use this gem locally, clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/[USERNAME]/advent_of_code.git
-cd advent_of_code
+git clone https://github.com/odrodriguezc/advent-of-code-2025.git
+cd advent-of-code-2025
 bundle install
 ```
 
@@ -30,7 +30,7 @@ This project uses [Ruby2D](https://www.ruby2d.com/) for visualization. Ruby2D re
 On Linux, you need to install the following libraries:
 
 ```bash
-sudo apt-get install libegl1-mesa-dev libgles2-mesa-dev libxi-dev libxrandr-dev libxinerama-dev libxcursor-dev libasound2-dev
+sudo apt-get install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libegl1-mesa-dev libgles2-mesa-dev libxi-dev libxrandr-dev libxinerama-dev libxcursor-dev libasound2-dev
 ```
 
 After installing the required libraries, you can install the `ruby2d` gem:
@@ -43,43 +43,15 @@ For other operating systems, refer to the [Ruby2D documentation](https://www.rub
 
 ## Usage
 
-### Running Solutions
-
-To run the solution for a specific day and part, use the `bin/run` script:
+Run from the project root. Parts accept `1` or `2`, as well as `a` or `b`. The default year is 2025.
 
 ```bash
-bin/run DAY PART [--visualize]
+ruby bin/run 1 2 --fixture
+ruby bin/run 1 2 --year 2026
+ruby bin/run 4 2 --year 2025 --fixture --visualize
 ```
 
-For example, to run Day 1, Part 2:
-
-```bash
-bin/run 1 2
-```
-
-To enable visualization for supported days:
-
-```bash
-bin/run 1 2 --visualize
-```
-
-To run with fixture input 
-```bash
-bin/run 1 2 --fixture
-```
-### Input Files
-
-Input files for each day should be placed in the `inputs/` directory and named as `day_XX.txt` (e.g., `day_01.txt` for Day 1). Example inputs are provided in the `spec/support/fixtures/inputs/` directory for testing purposes.
-
-### Example
-
-Given the input file `inputs/day_01.txt`, the following command will execute the solution for Day 1, Part 1:
-
-```bash
-bin/run 1 1
-```
-
-The output will display the solution for the specified day and part. If the `--visualize` flag is used, a graphical representation will also be displayed for supported days.
+Personal input lives in `inputs/YEAR/day_XX.txt` and is ignored by Git. The loader also accepts existing 2025 files in `inputs/day_XX.txt`. With `--fixture`, it reads the versioned example in `spec/support/fixtures/inputs/YEAR/`. With `--visualize`, the CLI prints the answer and invokes the drawer if available.
 
 ## Development
 
@@ -96,21 +68,21 @@ To install the gem locally:
 bundle exec rake install
 ```
 
-## Project Structure
+## Puzzle components
 
-- `bin/`: Contains executable scripts, including the CLI launcher (`run`).
-- `inputs/`: Stores input files for each day's challenge.
-- `lib/`: Contains the main codebase, including:
-  - `advent_of_code/runner.rb`: Handles the logic for running solutions.
-  - `advent_of_code/solvers/`: Contains classes for each day's solutions.
-  - `advent_of_code/drawers/`: Provides visualization functionality for supported days.
-  - `advent_of_code/loaders/`: Manages input file loading and days solver/drawers loading mechanisms.
-- `spec/`: Contains RSpec tests for the project.
-- `spec/support/fixtures/inputs/`: Example input files for testing.
+Under `lib/advent_of_code/`, each role owns its implementations. The runner looks up the same `year_YYYY/day_DD.rb` path in each role. For example, day 3 of 2026 uses these conventions:
+
+| Role | File | Contract |
+| --- | --- | --- |
+| Solver | `solvers/year_2026/day_03.rb` | Define `AdventOfCode::Solvers::Year2026::Day03 < AdventOfCode::Solvers::Base`. Implement `solve_part_a` and `solve_part_b` using `@input`. |
+| Input loader | `loaders/year_2026/day_03.rb` | Optional. Define `AdventOfCode::Loaders::Year2026::Day03.load(day, year:, use_fixture:)` to return the puzzle input. The default `Loaders::Input` reads the text file. |
+| Drawer | `drawers/year_2026/day_03.rb` | Optional. Define `AdventOfCode::Drawers::Year2026::Day03 < AdventOfCode::Drawers::Base` and implement `draw` using the solver's `data`. |
+
+Place each spec under the matching role in `spec/`, for example `spec/solvers/year_2026/day_03_spec.rb`. Put its sample input in `spec/support/fixtures/inputs/2026/day_03.txt`. Zeitwerk discovers the classes directly from their file names.
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at [https://github.com/[USERNAME]/advent_of_code](https://github.com/[USERNAME]/advent_of_code).
+Bug reports and pull requests are welcome on GitHub at [https://github.com/odrodriguezc/advent-of-code-2025](https://github.com/odrodriguezc/advent-of-code-2025).
 
 ## License
 

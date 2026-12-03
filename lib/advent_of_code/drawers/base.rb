@@ -6,7 +6,7 @@ module AdventOfCode
   module Drawers
     # AdventOfCode::Drawers::Base serves as the abstract base class for all drawer implementations.
     # It provides a common interface and shared functionality for visualizing
-    # solutions to Advent of Code 2025 puzzles.
+    # solutions to Advent of Code puzzles.
     # Subclasses must implement the `draw` method to define specific drawing behavior.
     # @example Creating a custom drawer
     #   class CustomDrawer < AdventOfCode::Drawers::Base

@@ -1,78 +1,37 @@
 # frozen_string_literal: true
 
 RSpec.describe AdventOfCode::Runner do
-  let(:day) { 1 }
-  let(:part) { 2 }
-  let(:input) { double("input") }
-  let(:solver) { double("solver") }
-  let(:drawer) { double("drawer") }
-  let(:solution_result) { "solution" }
-  let(:use_fixture) { false }
-  let(:visualize) { false }
+  it "solves with the default year and exposes the result" do
+    runner = described_class.new(day: 1, part: 2, use_fixture: true)
 
-  before do
-    allow(AdventOfCode::Loaders::Input).to receive(:load).with(day, use_fixture: use_fixture).and_return(input)
-    allow(AdventOfCode::Loaders::Solver).to receive(:load).with(day, input).and_return(solver)
-    allow(solver).to receive(:solve).with(part: part).and_return(solution_result)
-    allow(AdventOfCode::Loaders::Drawer).to receive(:load).with(day, solver).and_return(drawer)
+    expect(runner.run).to eq(6)
+    expect(runner).to have_attributes(year: 2025, day: 1, part: 2, result: 6, drawer: nil)
   end
 
-  describe "#initialize" do
-    it "sets day, part, and use_fixture attributes" do
-      runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-      expect(runner.day).to eq(day)
-      expect(runner.part).to eq(part)
-    end
+  it "finds the drawer for the selected puzzle" do
+    runner = described_class.new(day: 1, part: 1, use_fixture: true, visualize: true)
+    runner.run
+
+    expect(runner.drawer).to be_a(AdventOfCode::Drawers::Year2025::Day01)
   end
 
-  describe "#run" do
-    it "loads input with use_fixture, solver, and solves" do
-      runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-      runner.run
+  it "runs the same day in another year without borrowing its drawer" do
+    runner = described_class.new(year: 2026, day: 1, part: 2, use_fixture: true, visualize: true)
 
-      expect(AdventOfCode::Loaders::Input).to have_received(:load).with(day, use_fixture: use_fixture)
-      expect(AdventOfCode::Loaders::Solver).to have_received(:load).with(day, input)
-      expect(solver).to have_received(:solve).with(part: part)
-    end
-
-    it "sets result attribute" do
-      runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-      runner.run
-
-      expect(runner.result).to eq(solution_result)
-    end
-
-    context "when visualize is true" do
-      let(:visualize) { true }
-
-      it "loads drawer" do
-        runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-        runner.run
-
-        expect(AdventOfCode::Loaders::Drawer).to have_received(:load).with(day, solver)
-        expect(runner.drawer).to eq(drawer)
-      end
-    end
-
-    context "when visualize is false" do
-      it "does not load drawer" do
-        runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-        runner.run
-
-        expect(AdventOfCode::Loaders::Drawer).not_to have_received(:load)
-        expect(runner.drawer).to be_nil
-      end
-    end
+    expect(runner.run).to eq(193_050)
+    expect(runner.drawer).to be_nil
   end
 
-  context "when use_fixture is true" do
-    let(:use_fixture) { true }
+  it "prefers the puzzle's input loader when one is defined" do
+    loader = Class.new(AdventOfCode::Loaders::Input)
+    stub_const("AdventOfCode::Loaders::Year2026::Day01", loader)
+    expect(loader).to receive(:load).with(1, year: 2026, use_fixture: true).and_return("42")
 
-    it "loads input from fixture files" do
-      runner = described_class.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-      runner.run
+    expect(described_class.new(year: 2026, day: 1, part: 1, use_fixture: true).run).to eq(42)
+  end
 
-      expect(AdventOfCode::Loaders::Input).to have_received(:load).with(day, use_fixture: use_fixture)
-    end
+  it "reports a missing solver for the selected year and day" do
+    expect { described_class.new(year: 2026, day: 3, part: 1).run }
+      .to raise_error(AdventOfCode::Error, /2026, day 3/)
   end
 end

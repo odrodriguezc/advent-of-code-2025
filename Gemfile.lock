@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     advent_of_code (0.1.0)
+      zeitwerk (~> 2.7)
 
 GEM
   remote: https://rubygems.org/
@@ -77,6 +78,7 @@ GEM
 
 PLATFORMS
   ruby
+  x64-mingw-ucrt
   x86_64-linux
 
 DEPENDENCIES
@@ -86,7 +88,6 @@ DEPENDENCIES
   rspec (~> 3.0)
   rubocop (~> 1.21)
   ruby2d
-  zeitwerk
 
 BUNDLED WITH
    2.7.2

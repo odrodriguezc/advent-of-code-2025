@@ -2,28 +2,25 @@
 # frozen_string_literal: true
 
 require_relative "../lib/advent_of_code"
+require "optparse"
 
-if ARGV.length < 2
-  puts "Usage: #{$PROGRAM_NAME} DAY PART [--visualize] [--fixture]"
-  puts "Example: #{$PROGRAM_NAME} 1 a --visualize --fixture"
-  exit 1
+options = {}
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: #{$PROGRAM_NAME} DAY PART [--year YEAR] [--fixture] [--visualize]"
+  opts.on("--year YEAR", Integer, "Puzzle year (default: #{AdventOfCode::DEFAULT_YEAR})") { |year| options[:year] = year }
+  opts.on("--fixture", "Use the example input") { options[:use_fixture] = true }
+  opts.on("--visualize", "Draw the solution when available") { options[:visualize] = true }
 end
 
-day = ARGV[0].to_i
-%w[a b 1 2].include?(ARGV[1].downcase) || (puts "Part must be 'a' or 'b'"
-                                           exit 1)
-part = ARGV[1].downcase
-visualize = ARGV.include?("--visualize")
-use_fixture = ARGV.include?("--fixture") # Check if the --fixture flag is provided
-
 begin
-  runner = AdventOfCode::Runner.new(day: day, part: part, use_fixture: use_fixture, visualize: visualize)
-  runner.run
-  result = runner.result
-  puts "Day #{day} Part #{part} Solution: #{result}"
+  parser.parse!
+  abort parser.to_s unless ARGV.size == 2 && ARGV[0].match?(/\A[0-9]+\z/) && %w[a b 1 2].include?(ARGV[1].downcase)
 
-  runner.drawer.draw if visualize
-rescue AdventOfCode::Error => e
-  puts "Error: #{e.message}"
-  exit 1
+  runner = AdventOfCode::Runner.new(day: ARGV[0].to_i, part: ARGV[1].downcase, **options)
+  puts "Year #{runner.year} Day #{runner.day} Part #{runner.part} Solution: #{runner.run}"
+  if options[:visualize]
+    runner.drawer ? runner.drawer.draw : warn("No visualization for year #{runner.year}, day #{runner.day}.")
+  end
+rescue AdventOfCode::Error, OptionParser::ParseError => e
+  abort e.message
 end

@@ -8,3 +8,8 @@ Style/StringLiterals:
 
 Style/StringLiteralsInInterpolation:
   EnforcedStyle: double_quotes
+
+# Puzzle files declare their Zeitwerk-managed year and day on a single line.
+Style/ClassAndModuleChildren:
+  Exclude:
+    - 'lib/advent_of_code/{solvers,drawers,loaders}/year_*/*.rb'

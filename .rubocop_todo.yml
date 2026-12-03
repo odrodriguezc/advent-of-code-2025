@@ -38,11 +38,11 @@ Metrics/MethodLength:
 # AllowedIdentifiers: TLS1_1, TLS1_2, capture3, iso8601, rfc1123_date, rfc822, rfc2822, rfc3339, x86_64
 Naming/VariableNumber:
   Exclude:
-    - 'spec/solvers/four_spec.rb'
-    - 'spec/solvers/one_spec.rb'
-    - 'spec/solvers/three_spec.rb'
-    - 'spec/solvers/two_spec.rb'
-    - 'spec/support/shared_examples/solver_spec.rb'
+    - 'spec/solvers/year_2025/day_04_spec.rb'
+    - 'spec/solvers/year_2025/day_01_spec.rb'
+    - 'spec/solvers/year_2025/day_03_spec.rb'
+    - 'spec/solvers/year_2025/day_02_spec.rb'
+    - 'spec/support/shared_examples/solver.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
